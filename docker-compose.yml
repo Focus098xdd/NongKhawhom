@@ -6,8 +6,8 @@ services:
     environment:
       # Compose overrides the empty value in .env with the in-network DB URL.
       KHOMHOM_DATABASE_URL: ${KHOMHOM_DATABASE_URL:-postgresql+asyncpg://khawhom:khawhom@db:5432/khawhom}
-    ports:
-      - "${GITHUB_WEBHOOK_PORT:-8000}:${GITHUB_WEBHOOK_PORT:-8000}"
+    #ports:
+    #  - "${GITHUB_WEBHOOK_PORT:-8000}:${GITHUB_WEBHOOK_PORT:-8000}"
     volumes:
       - appdata:/app/data
     depends_on:
