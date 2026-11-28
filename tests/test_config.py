@@ -14,7 +14,7 @@ def test_token_is_never_exposed(monkeypatch):
 
 
 def test_missing_token_is_empty_by_default():
-    assert Settings().token == ""
+    assert Settings(_env_file=None).token == ""
 
 
 def test_settings_are_cached_until_reloaded(monkeypatch):

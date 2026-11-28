@@ -96,6 +96,10 @@ class KhawHomBot(commands.Bot):
                 self.log.info("commands.synced scope=global")
         except discord.HTTPException as exc:
             self.log.error("commands.sync_failed error={}", exc)
+        self.log.info(
+            "commands.registered names={}",
+            ", ".join(command.name for command in self.tree.get_commands()),
+        )
 
     def run(self, *, token: str | None = None, reconnect: bool = True) -> None:
         """Start the bot using the configured token."""

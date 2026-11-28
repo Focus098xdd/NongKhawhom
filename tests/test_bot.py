@@ -30,7 +30,10 @@ def test_default_intents_are_configured():
 
 
 def test_run_requires_a_token():
-    bot = KhawHomBot(settings=Settings())
+    from pydantic import SecretStr
+
+    empty = Settings(_env_file=None, discord_token=SecretStr(""))
+    bot = KhawHomBot(settings=empty)
     with pytest.raises(ConfigurationError):
         bot.run()
 
