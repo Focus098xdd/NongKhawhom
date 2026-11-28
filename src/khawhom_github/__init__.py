@@ -54,7 +54,9 @@ class GitHubModule:
         self.client = client if client is not None else GitHubAppClient(
             self.settings, log=self.log
         )
-        self.notifier = GitHubNotifier(bot, self.store, log=self.log)
+        self.notifier = GitHubNotifier(
+            bot, self.store, settings=self.settings, log=self.log
+        )
         self.services = GitHubServices(
             self.client, self.store, self.settings, log=self.log
         )
@@ -84,7 +86,11 @@ class GitHubModule:
             await self.server.start()
 
         self._initialized = True
-        self.log.info("github.initialized database={}", self.settings.database_url or "memory")
+        self.log.info(
+            "github.initialized auth={} database={}",
+            self.settings.auth_mode,
+            self.settings.database_url or "memory",
+        )
 
     async def close(self) -> None:
         """Release webhook, API, and database resources."""

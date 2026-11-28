@@ -7,6 +7,7 @@ namespaced ``KHOMHOM_GITHUB_*`` form. Credentials are kept as ``SecretStr``.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Annotated, Any
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator
@@ -28,6 +29,15 @@ class GitHubSettings(BaseSettings):
         default=False,
         validation_alias=AliasChoices("KHOMHOM_GITHUB_ENABLED", "GITHUB_ENABLED"),
     )
+    token: SecretStr = Field(
+        default=SecretStr(""),
+        validation_alias=AliasChoices(
+            "KHOMHOM_GITHUB_TOKEN",
+            "GITHUB_TOKEN",
+            "GITHUB_ACCESS_TOKEN",
+            "GITHUB_PERSONAL_ACCESS_TOKEN",
+        ),
+    )
     app_id: int = Field(
         default=0,
         validation_alias=AliasChoices("KHOMHOM_GITHUB_APP_ID", "GITHUB_APP_ID"),
@@ -35,6 +45,12 @@ class GitHubSettings(BaseSettings):
     private_key: SecretStr = Field(
         default=SecretStr(""),
         validation_alias=AliasChoices("KHOMHOM_GITHUB_PRIVATE_KEY", "GITHUB_PRIVATE_KEY"),
+    )
+    private_key_path: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "KHOMHOM_GITHUB_PRIVATE_KEY_PATH", "GITHUB_PRIVATE_KEY_PATH"
+        ),
     )
     webhook_secret: SecretStr = Field(
         default=SecretStr(""),
@@ -58,9 +74,24 @@ class GitHubSettings(BaseSettings):
             "KHOMHOM_GITHUB_DEFAULT_CHANNEL_ID", "GITHUB_DEFAULT_CHANNEL_ID"
         ),
     )
-    webhook_path: str = "/webhooks/github"
-    webhook_host: str = "0.0.0.0"
-    webhook_port: int = 8000
+    webhook_path: str = Field(
+        default="/webhooks/github",
+        validation_alias=AliasChoices(
+            "KHOMHOM_GITHUB_WEBHOOK_PATH", "GITHUB_WEBHOOK_PATH"
+        ),
+    )
+    webhook_host: str = Field(
+        default="0.0.0.0",
+        validation_alias=AliasChoices(
+            "KHOMHOM_GITHUB_WEBHOOK_HOST", "GITHUB_WEBHOOK_HOST"
+        ),
+    )
+    webhook_port: int = Field(
+        default=8000,
+        validation_alias=AliasChoices(
+            "KHOMHOM_GITHUB_WEBHOOK_PORT", "GITHUB_WEBHOOK_PORT"
+        ),
+    )
     request_timeout: float = 15.0
 
     @field_validator("app_id", "default_channel_id", "webhook_port", mode="before")
@@ -95,9 +126,33 @@ class GitHubSettings(BaseSettings):
         return value
 
     @property
+    def private_key_value(self) -> str:
+        """Return the PEM key from a file (preferred) or the inline value."""
+        if self.private_key_path:
+            try:
+                return Path(self.private_key_path).read_text(encoding="utf-8")
+            except OSError:
+                return ""
+        return self.private_key.get_secret_value()
+
+    @property
+    def token_value(self) -> str:
+        """Return the personal/OAuth access token."""
+        return self.token.get_secret_value()
+
+    @property
+    def auth_mode(self) -> str:
+        """Return ``token``, ``app``, or ``none``."""
+        if self.token_value:
+            return "token"
+        if self.app_id and self.private_key_value:
+            return "app"
+        return "none"
+
+    @property
     def is_configured(self) -> bool:
-        """Whether GitHub App credentials are available."""
-        return bool(self.app_id and self.private_key.get_secret_value())
+        """Whether any GitHub credentials are available."""
+        return self.auth_mode != "none"
 
     @property
     def has_webhook_secret(self) -> bool:
@@ -107,6 +162,8 @@ class GitHubSettings(BaseSettings):
     def public_dict(self) -> dict[str, Any]:
         """Return a log-safe copy with all credentials masked."""
         data = self.model_dump()
-        data["private_key"] = "***" if self.is_configured else ""
+        data["token"] = "***" if self.token_value else ""
+        data["private_key"] = "***" if bool(self.private_key_value) else ""
         data["webhook_secret"] = "***" if self.has_webhook_secret else ""
+        data["auth_mode"] = self.auth_mode
         return data

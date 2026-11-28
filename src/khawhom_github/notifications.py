@@ -18,9 +18,10 @@ DELIVERY_ERRORS = (discord.DiscordException, AttributeError)
 class GitHubNotifier:
     """Send GitHub event notifications to configured Discord channels."""
 
-    def __init__(self, bot: Any, store: GitHubStore, *, log: Any = None) -> None:
+    def __init__(self, bot: Any, store: GitHubStore, *, settings: Any = None, log: Any = None) -> None:
         self.bot = bot
         self.store = store
+        self.settings = settings
         self.log = log if log is not None else get_logger()
 
     async def notify(
@@ -36,7 +37,10 @@ class GitHubNotifier:
     ) -> bool:
         """Send one notification if the guild enables its event type."""
         config = await self.store.get_notification_config(guild_id)
-        if not config.allows(event_type) or config.channel_id is None:
+        channel_id = config.channel_id
+        if channel_id is None and self.settings is not None:
+            channel_id = self.settings.default_channel_id
+        if not config.allows(event_type) or channel_id is None:
             return False
 
         embed = base_embed(title, description, kind=kind)
@@ -47,16 +51,16 @@ class GitHubNotifier:
 
         content = self._mentions(config)
         try:
-            channel = self.bot.get_channel(config.channel_id)
+            channel = self.bot.get_channel(channel_id)
             if channel is None:
-                channel = await self.bot.fetch_channel(config.channel_id)
+                channel = await self.bot.fetch_channel(channel_id)
             await channel.send(content=content or None, embed=embed)
             return True
         except DELIVERY_ERRORS as exc:
             self.log.warning(
                 "github.notification_failed guild={} channel={} error={}",
                 guild_id,
-                config.channel_id,
+                channel_id,
                 exc,
             )
             return False

@@ -1,0 +1,35 @@
+services:
+  bot:
+    build: .
+    image: khawhom:latest
+    env_file: .env
+    environment:
+      # Compose overrides the empty value in .env with the in-network DB URL.
+      KHOMHOM_DATABASE_URL: ${KHOMHOM_DATABASE_URL:-postgresql+asyncpg://khawhom:khawhom@db:5432/khawhom}
+    ports:
+      - "${GITHUB_WEBHOOK_PORT:-8000}:${GITHUB_WEBHOOK_PORT:-8000}"
+    volumes:
+      - appdata:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-khawhom}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-khawhom}
+      POSTGRES_DB: ${POSTGRES_DB:-khawhom}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-khawhom} -d ${POSTGRES_DB:-khawhom}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  appdata:

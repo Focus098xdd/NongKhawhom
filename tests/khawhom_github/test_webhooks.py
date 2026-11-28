@@ -117,6 +117,19 @@ def _async_recorder():
     return mock
 
 
+async def test_default_channel_fallback(store, log):
+    from types import SimpleNamespace
+
+    await store.save_notification_config(NotificationConfig(guild_id=100))
+    channel = type("Channel", (), {"send": _async_recorder()})()
+    bot = SimpleNamespace(get_channel=lambda channel_id: channel if channel_id == 77 else None)
+    settings = SimpleNamespace(default_channel_id=77)
+
+    notifier = GitHubNotifier(bot, store, settings=settings, log=log)
+    assert await notifier.notify(100, title="Hi", description="There", event_type="push")
+    assert channel.send.sent[0]["embed"].title == "Hi"
+
+
 async def test_receiver_verifies_deduplicates_and_accepts(gh_settings, store, log):
     repo = Repository(guild_id=100, installation_id=1, owner="a", name="b")
     await store.add_repository(repo)

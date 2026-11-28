@@ -16,6 +16,7 @@ def gh_settings():
     """GitHub settings suitable for tests (no real credentials)."""
     return GitHubSettings(
         enabled=False,
+        token="",  # keep tests independent of a real GITHUB_TOKEN in .env
         app_id=123,
         private_key="-----BEGIN PRIVATE KEY-----\ntest\n-----END PRIVATE KEY-----\n",
         webhook_secret="test-webhook-secret",

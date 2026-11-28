@@ -88,6 +88,16 @@ async def test_user_links(services):
     assert link.github_login == "focus"
 
 
+async def test_connect_in_token_mode_without_installation(store, fake_client, log):
+    from khawhom_github.config import GitHubSettings
+
+    fake_client.is_token_mode = True
+    settings = GitHubSettings(_env_file=None, token="ghp_test")
+    token_services = GitHubServices(fake_client, store, settings, log=log)
+    repository = await token_services.repositories.connect(100, "a", "b")
+    assert repository.installation_id == 0
+
+
 async def test_installation_mapping_seeds_default(services, store, gh_settings):
     await services.repositories.register_installation(
         next(iter(gh_settings.installation_guilds)), 100

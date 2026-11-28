@@ -75,6 +75,8 @@ class RepositoryService:
         return installation
 
     async def _installation_for(self, guild_id: int) -> int:
+        if getattr(self.client, "is_token_mode", False):
+            return 0
         installations = await self.store.installations_for_guild(guild_id)
         if installations:
             return installations[0].installation_id
@@ -87,7 +89,7 @@ class RepositoryService:
                 return installation_id
         raise RepositoryError(
             "No GitHub App installation is linked to this server. "
-            "Configure GITHUB_INSTALLATION_GUILDS first."
+            "Set GITHUB_TOKEN for token auth, or configure GITHUB_INSTALLATION_GUILDS."
         )
 
     async def get(self, guild_id: int, slug: str) -> Repository:

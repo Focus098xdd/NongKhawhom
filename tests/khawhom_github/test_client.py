@@ -17,6 +17,25 @@ async def test_client_requires_credentials():
         await client.installation_token(1)
 
 
+async def test_token_mode_ignores_installation_ids(monkeypatch):
+    fake_client = SimpleNamespace(close=MagicMock())
+    monkeypatch.setattr(
+        "khawhom_github.client.Github", lambda **kwargs: fake_client
+    )
+    settings = GitHubSettings(_env_file=None, token="ghp_test")
+    client = GitHubAppClient(settings)
+
+    assert client.is_token_mode
+    assert await client.github_for_installation(999) is fake_client
+    assert await client.github_for_installation(1) is fake_client
+    assert await client.installation_token(0) == "ghp_test"
+    assert await client.installations() == [
+        {"installation_id": 0, "account_login": None, "suspended": False}
+    ]
+    await client.close()
+    fake_client.close.assert_called_once()
+
+
 async def test_installations_are_listed_and_clients_cached(gh_settings, monkeypatch):
     fake_integration = MagicMock()
     fake_integration.get_installations.return_value = [
