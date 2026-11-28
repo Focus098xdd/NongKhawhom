@@ -95,6 +95,37 @@ async def test_events_and_user_links(any_store):
     assert link is not None and link.github_login == "focus"
 
 
+async def test_sqlalchemy_normalizes_aware_datetimes():
+    store = SqlAlchemyStore("sqlite+aiosqlite:///:memory:")
+    await store.initialize()
+    now = datetime.now(timezone.utc)
+
+    await store.add_repository(
+        Repository(
+            guild_id=100,
+            installation_id=0,
+            owner="a",
+            name="b",
+            created_at=now,
+        )
+    )
+    await store.record_event(
+        ActivityEvent(
+            guild_id=100,
+            repository="a/b",
+            event_type="push",
+            message="commit",
+            timestamp=now,
+        )
+    )
+
+    repository = await store.get_repository(100, "a/b")
+    event = (await store.list_events(100))[0]
+    assert repository.created_at.tzinfo is None
+    assert event.timestamp.tzinfo is None
+    await store.close()
+
+
 async def test_sqlalchemy_creates_named_tables():
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     store = SqlAlchemyStore("sqlite+aiosqlite:///:memory:", engine=engine)

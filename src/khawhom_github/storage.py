@@ -256,7 +256,7 @@ class SqlAlchemyStore(GitHubStore):
             row.default_branch = repository.default_branch
             row.description = repository.description
             row.private = repository.private
-            row.created_at = repository.created_at
+            row.created_at = _naive_utc(repository.created_at)
             await session.commit()
 
     async def remove_repository(self, guild_id: int, slug: str) -> bool:
@@ -389,7 +389,7 @@ class SqlAlchemyStore(GitHubStore):
                     event_type=event.event_type,
                     message=event.message,
                     url=event.url,
-                    timestamp=event.timestamp,
+                    timestamp=_naive_utc(event.timestamp),
                 )
             )
             await session.commit()
@@ -415,6 +415,13 @@ class SqlAlchemyStore(GitHubStore):
                 )
                 for row in reversed(rows)
             ]
+
+
+def _naive_utc(value: datetime | None) -> datetime | None:
+    """Convert an aware datetime to naive UTC for ``TIMESTAMP`` columns."""
+    if value is None or value.tzinfo is None:
+        return value
+    return value.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 def _split_slug(slug: str) -> tuple[str, str]:
