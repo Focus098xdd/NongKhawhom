@@ -1,0 +1,29 @@
+discord.py[voice]
+
+# HTTP API
+fastapi
+uvicorn[standard]
+aiohttp
+
+# Database
+sqlalchemy[asyncio]
+asyncpg
+alembic
+
+# Background jobs
+redis
+arq
+
+# Configuration
+pydantic-settings
+python-dotenv
+
+# GitHub
+PyGithub
+
+# Logging
+loguru
+
+# Testing
+pytest
+pytest-asyncio

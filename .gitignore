@@ -1,0 +1,20 @@
+# Secrets and local configuration
+.env
+*.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Virtual environment
+venv/
+
+# Logs
+logs/
+*.log
+
+# Focus Added
+docs/
+prompt/
