@@ -52,11 +52,19 @@ def _after(value: datetime | None, since: datetime) -> bool:
     return value is not None and value >= since
 
 
-def fetch_activity(gh_repo: Any, slug: str, since: datetime, log: Any) -> list[PolledItem]:
+def branch_head(gh_repo: Any) -> str:
+    """Return the current head SHA of the default branch (blocking)."""
+    branch = getattr(gh_repo, "default_branch", None) or "main"
+    return gh_repo.get_branch(branch).commit.sha
+
+
+def fetch_activity(
+    gh_repo: Any, slug: str, since: datetime, log: Any, last_head: str | None = None
+) -> list[PolledItem]:
     """Collect activity newer than ``since`` (blocking; run in a thread)."""
     items: list[PolledItem] = []
     sections: list[tuple[str, Callable[[], list[PolledItem]]]] = [
-        ("commits", lambda: _commits(gh_repo, slug, since)),
+        ("commits", lambda: _commits(gh_repo, slug, last_head, since)),
         ("pulls", lambda: _pulls(gh_repo, slug, since)),
         ("issues", lambda: _issues(gh_repo, slug, since)),
         ("releases", lambda: _releases(gh_repo, slug, since)),
@@ -71,10 +79,25 @@ def fetch_activity(gh_repo: Any, slug: str, since: datetime, log: Any) -> list[P
     return items
 
 
-def _commits(gh_repo: Any, slug: str, since: datetime) -> list[PolledItem]:
+def _commits(
+    gh_repo: Any, slug: str, last_head: str | None, since: datetime
+) -> list[PolledItem]:
+    """List commits pushed since ``last_head``.
+
+    Commit dates are when the commit was *made*, not when it was pushed, so a
+    date filter misses commits pushed later. Walk back from the branch head to
+    the last head seen instead.
+    """
+    if last_head is None:
+        return []
     branch = getattr(gh_repo, "default_branch", None) or "main"
+    new: list[Any] = []
+    for commit in islice(gh_repo.get_commits(sha=branch), MAX_ITEMS):
+        if commit.sha == last_head:
+            break
+        new.append(commit)
     items = []
-    for commit in islice(gh_repo.get_commits(sha=branch, since=since), MAX_ITEMS):
+    for commit in reversed(new):  # oldest first
         detail = commit.commit
         author = getattr(detail, "author", None)
         login = getattr(getattr(commit, "author", None), "login", None)
@@ -95,7 +118,8 @@ def _commits(gh_repo: Any, slug: str, since: datetime) -> list[PolledItem]:
                     ],
                     "compare": f"{gh_repo.html_url}/commits/{branch}",
                 },
-                timestamp=_utc(getattr(author, "date", None)) or since,
+                # Pushed just now; keep commits in branch order.
+                timestamp=since,
             )
         )
     return items
@@ -243,6 +267,7 @@ class GitHubPoller:
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self._floors: dict[str, datetime] = {}
         self._cursors: dict[str, datetime] = {}
+        self._heads: dict[str, str] = {}
         self._repos: dict[str, Any] = {}
         self._task: asyncio.Task | None = None
 
@@ -281,22 +306,34 @@ class GitHubPoller:
         sent = 0
         for key, repository in unique.items():
             now = self.clock()
-            if key not in self._floors:
-                # First sight: start from now so old history is not replayed.
-                self._floors[key] = now
-                self._cursors[key] = now
-                continue
-            since = max(self._floors[key], self._cursors[key] - OVERLAP)
             try:
                 gh_repo = await self._gh_repo(key, repository)
+                head = await asyncio.to_thread(branch_head, gh_repo)
+                if key not in self._floors:
+                    # First sight: start from now so old history is not replayed.
+                    self._floors[key] = now
+                    self._cursors[key] = now
+                    self._heads[key] = head
+                    self.log.info(
+                        "github.poll_watching repo={} head={}", repository.slug, head[:7]
+                    )
+                    continue
+                since = max(self._floors[key], self._cursors[key] - OVERLAP)
+                last_head = self._heads.get(key)
                 items = await asyncio.to_thread(
-                    fetch_activity, gh_repo, repository.slug, since, self.log
+                    fetch_activity,
+                    gh_repo,
+                    repository.slug,
+                    since,
+                    self.log,
+                    last_head if head != last_head else None,
                 )
             except Exception as exc:
                 self._repos.pop(key, None)
                 self.log.warning("github.poll_repo_failed repo={} error={}", repository.slug, exc)
                 continue
             self._cursors[key] = now
+            self._heads[key] = head
             sent += await self._deliver(repository, items)
         return sent
 
@@ -335,5 +372,12 @@ class GitHubPoller:
                     repository=repository.full_name or repository.slug,
                     payload=payload,
                 )
+            )
+        if deliveries:
+            self.log.info(
+                "github.poll_delivered repo={} events={} notifications={}",
+                repository.slug,
+                len(deliveries),
+                sent,
             )
         return sent
