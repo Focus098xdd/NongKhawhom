@@ -14,6 +14,7 @@ from core.permissions import PermissionLevel
 from .client import GitHubAppClient, GitHubClientError
 from .config import GitHubSettings
 from .notifications import GitHubNotifier
+from .poller import GitHubPoller
 from .services import GitHubServices, RepositoryError, RepositoryNotFound
 from .storage import GitHubStore, MemoryStore, SqlAlchemyStore
 from .webhooks import (
@@ -62,6 +63,7 @@ class GitHubModule:
         )
         self.dispatcher = WebhookDispatcher(self.store, self.notifier, log=self.log)
         self.server: WebhookServer | None = None
+        self.poller: GitHubPoller | None = None
         self._initialized = False
 
     async def initialize(self) -> None:
@@ -84,6 +86,25 @@ class GitHubModule:
             )
             self.server = WebhookServer(app, self.settings, log=self.log)
             await self.server.start()
+        elif self.settings.use_polling:
+            self.poller = GitHubPoller(
+                self.client,
+                self.store,
+                self.dispatcher,
+                interval=max(30, self.settings.poll_interval),
+                log=self.log,
+                wait_ready=getattr(self.bot, "wait_until_ready", None),
+            )
+            await self.poller.start()
+        elif not self.settings.enabled:
+            self.log.warning(
+                "github.notifications_disabled reason=GITHUB_ENABLED is not true"
+            )
+        else:
+            self.log.warning(
+                "github.notifications_disabled reason=no webhook secret, no credentials "
+                "for polling, or GITHUB_POLL_INTERVAL=0"
+            )
 
         self._initialized = True
         self.log.info(
@@ -96,6 +117,8 @@ class GitHubModule:
         """Release webhook, API, and database resources."""
         if self.server is not None:
             await self.server.stop()
+        if self.poller is not None:
+            await self.poller.stop()
         await self.client.close()
         if isinstance(self.store, SqlAlchemyStore):
             await self.store.close()
@@ -114,6 +137,7 @@ __all__ = [
     "GitHubAppClient",
     "GitHubClientError",
     "GitHubNotifier",
+    "GitHubPoller",
     "GitHubServices",
     "RepositoryError",
     "RepositoryNotFound",

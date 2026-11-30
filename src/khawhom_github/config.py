@@ -92,9 +92,17 @@ class GitHubSettings(BaseSettings):
             "KHOMHOM_GITHUB_WEBHOOK_PORT", "GITHUB_WEBHOOK_PORT"
         ),
     )
+    poll_interval: int = Field(
+        default=60,
+        validation_alias=AliasChoices(
+            "KHOMHOM_GITHUB_POLL_INTERVAL", "GITHUB_POLL_INTERVAL"
+        ),
+    )
     request_timeout: float = 15.0
 
-    @field_validator("app_id", "default_channel_id", "webhook_port", mode="before")
+    @field_validator(
+        "app_id", "default_channel_id", "webhook_port", "poll_interval", mode="before"
+    )
     @classmethod
     def _empty_int_defaults(cls, value: Any, info: Any) -> Any:
         if isinstance(value, str) and not value.strip():
@@ -102,6 +110,7 @@ class GitHubSettings(BaseSettings):
                 "app_id": 0,
                 "default_channel_id": None,
                 "webhook_port": 8000,
+                "poll_interval": 60,
             }[info.field_name]
         return value
 
@@ -153,6 +162,16 @@ class GitHubSettings(BaseSettings):
     def is_configured(self) -> bool:
         """Whether any GitHub credentials are available."""
         return self.auth_mode != "none"
+
+    @property
+    def use_polling(self) -> bool:
+        """Poll the API for notifications when no webhook secret is set."""
+        return (
+            self.enabled
+            and self.is_configured
+            and not self.has_webhook_secret
+            and self.poll_interval > 0
+        )
 
     @property
     def has_webhook_secret(self) -> bool:

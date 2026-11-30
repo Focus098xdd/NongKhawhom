@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
+import json
 from typing import Any
+from urllib.parse import parse_qs
 
 from fastapi import FastAPI, HTTPException, Request
 
@@ -14,8 +16,18 @@ from core.logger import get_logger
 from ..config import GitHubSettings
 from ..models.repository import WebhookDelivery
 from ..storage import GitHubStore
-from .events import InvalidWebhook, parse_event
+from .events import SUPPORTED_EVENTS, InvalidWebhook, parse_event
 from .handlers import WebhookDispatcher
+
+
+def _decode_payload(body: bytes, content_type: str) -> Any:
+    """Decode JSON or GitHub's ``application/x-www-form-urlencoded`` delivery."""
+    if "application/x-www-form-urlencoded" in content_type.lower():
+        fields = parse_qs(body.decode("utf-8"))
+        if "payload" not in fields:
+            raise InvalidWebhook("Form-encoded delivery is missing the payload field.")
+        return json.loads(fields["payload"][0])
+    return json.loads(body)
 
 
 def verify_signature(body: bytes, header: str | None, secret: str) -> bool:
@@ -36,6 +48,16 @@ def create_webhook_app(
     """Build the FastAPI application that receives GitHub deliveries."""
     logger = log if log is not None else get_logger()
     app = FastAPI(title="KhawHom GitHub Webhooks")
+    # Keep strong references so pending dispatches aren't garbage-collected.
+    background: set[asyncio.Task] = set()
+
+    def _finish(task: asyncio.Task, delivery_id: str) -> None:
+        background.discard(task)
+        if task.cancelled():
+            return
+        exc = task.exception()
+        if exc is not None:
+            logger.error("github.webhook_dispatch_crashed id={} error={!r}", delivery_id, exc)
 
     @app.get("/health")
     async def health() -> dict[str, str]:
@@ -49,9 +71,12 @@ def create_webhook_app(
             raise HTTPException(status_code=401, detail="Invalid webhook signature.")
 
         event_type = request.headers.get("X-GitHub-Event", "")
-        delivery_id = request.headers.get("X-GitHub-Delivery", "")
+        if event_type and event_type not in SUPPORTED_EVENTS:
+            # Acknowledge so GitHub doesn't mark the delivery as failed.
+            logger.debug("github.webhook_ignored type={}", event_type)
+            return {"status": "ignored"}
         try:
-            payload = await request.json()
+            payload = _decode_payload(body, request.headers.get("content-type", ""))
             delivery: WebhookDelivery = parse_event(request.headers, payload)
         except InvalidWebhook as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -68,7 +93,9 @@ def create_webhook_app(
             logger.debug("github.webhook_duplicate id={}", delivery.delivery_id)
             return {"status": "duplicate"}
 
-        asyncio.create_task(dispatcher.dispatch(delivery))
+        task = asyncio.create_task(dispatcher.dispatch(delivery))
+        background.add(task)
+        task.add_done_callback(lambda done: _finish(done, delivery.delivery_id))
         logger.info(
             "github.webhook_accepted id={} type={}", delivery.delivery_id, event_type
         )

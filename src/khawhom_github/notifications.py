@@ -40,10 +40,17 @@ class GitHubNotifier:
         channel_id = config.channel_id
         if channel_id is None and self.settings is not None:
             channel_id = self.settings.default_channel_id
-        if not config.allows(event_type) or channel_id is None:
+        if not config.allows(event_type):
+            return False
+        if channel_id is None:
+            self.log.warning(
+                "github.notification_skipped guild={} reason=no channel "
+                "(use /github config or GITHUB_DEFAULT_CHANNEL_ID)",
+                guild_id,
+            )
             return False
 
-        embed = base_embed(title, description, kind=kind)
+        embed = base_embed(title[:256], description[:4096], kind=kind)
         if url:
             embed.url = url
         for name, value in fields or ():

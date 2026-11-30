@@ -6,7 +6,7 @@ from typing import Any
 
 from core.permissions import PermissionLevel, has_level
 from core.tools.embeds import info_embed, success_embed
-from discord import app_commands
+from discord import Role, app_commands
 from discord.abc import GuildChannel
 
 from ..models.repository import DEFAULT_EVENTS
@@ -111,18 +111,20 @@ async def activity(interaction: Any, repository: str | None = None) -> None:
 @app_commands.describe(
     channel="Channel for notifications (omit to keep current)",
     events="Comma-separated event types to enable",
-    mention_role="Role ID to mention",
+    mention_role="Role to mention on each notification",
 )
 @has_level(PermissionLevel.ADMINISTRATOR, module="github")
 async def config(
     interaction: Any,
     channel: GuildChannel | None = None,
     events: str | None = None,
-    mention_role: int | None = None,
+    mention_role: Role | None = None,
 ) -> None:
     """Update notification settings for this server."""
     module = github_of(interaction)
     channel_id = getattr(channel, "id", None) if channel is not None else None
+    # Discord integer options can't hold snowflake IDs, so take a Role instead.
+    mention_role_id = getattr(mention_role, "id", mention_role)
     enabled = (
         {item.strip() for item in events.split(",") if item.strip()}
         if events is not None
@@ -141,7 +143,7 @@ async def config(
         interaction.guild.id,
         channel_id=channel_id,
         enabled_events=enabled,
-        mention_role_id=mention_role,
+        mention_role_id=mention_role_id,
     )
     await interaction.response.send_message(
         embed=success_embed(
