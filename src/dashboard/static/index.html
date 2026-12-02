@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Khawhom</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="Khawhom overview">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Khawhom</span>
+        </a>
+
+        <nav class="nav" aria-label="Dashboard">
+          <p class="nav-label">Console</p>
+          <a class="nav-item is-active" href="#overview" data-view="overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>Overview</span>
+          </a>
+          <a class="nav-item" href="#config" data-view="config">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M4 12h4M12 12h8"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="10" cy="12" r="2"/></svg>
+            <span>Configuration</span>
+          </a>
+          <a class="nav-item" href="#github" data-view="github">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-4 3.5-6 5.5-1.2 1.2-2.5 1.5-4 1.5"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a class="nav-item" href="#activity" data-view="activity">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg>
+            <span>Activity</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="connection">
+            <span class="status-dot" id="side-status"></span>
+            <span id="side-status-text">Checking</span>
+          </div>
+          <p class="meta" id="side-meta">Dashboard</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-title">
+            <p class="eyebrow" id="page-eyebrow">Operations</p>
+            <h1 id="page-title">Overview</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="updated" id="updated">Not loaded</span>
+            <button class="btn btn-quiet" id="refresh" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="content" id="content" aria-live="polite"></div>
+      </main>
+    </div>
+
+    <div class="auth" id="auth" hidden>
+      <form class="auth-card" id="auth-form">
+        <span class="brand-mark auth-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div>
+          <p class="eyebrow">Dashboard access</p>
+          <h2>Enter access token</h2>
+        </div>
+        <p class="muted">
+          Set <code>KHAWHOM_DASHBOARD_TOKEN</code> on the bot, then paste the same token here.
+        </p>
+        <label class="field">
+          <span>Token</span>
+          <input id="auth-token" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="field-error" id="auth-error" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Continue</button>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <noscript>
+      <p class="noscript">The Khawhom dashboard needs JavaScript to read the bot state.</p>
+    </noscript>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

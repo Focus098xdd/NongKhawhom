@@ -1,15 +1,15 @@
-"""Entry point for KhawHom."""
+"""Entry point for Khawhom."""
 
 from __future__ import annotations
 
-from core import KhawHomBot, configure_logging, get_settings
+from core import KhawhomBot, configure_logging, get_settings
 
 
 def main() -> None:
     """Configure logging and start the bot."""
     settings = get_settings()
     configure_logging(settings.log_level, sink=settings.log_file or None)
-    bot = KhawHomBot(settings=settings)
+    bot = KhawhomBot(settings=settings)
     bot.run()
 
 

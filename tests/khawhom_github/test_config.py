@@ -18,7 +18,7 @@ def test_installation_mapping_from_comma_separated_env(monkeypatch):
 
 
 def test_installation_mapping_from_json(monkeypatch):
-    monkeypatch.setenv("KHOMHOM_GITHUB_INSTALLATION_GUILDS", '{"5": 500}')
+    monkeypatch.setenv("KHAWHOM_GITHUB_INSTALLATION_GUILDS", '{"5": 500}')
     settings = GitHubSettings()
     assert settings.installation_guilds == {5: 500}
 

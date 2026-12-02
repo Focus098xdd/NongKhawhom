@@ -1,4 +1,4 @@
-"""Reusable Discord utilities shared by all KhawHom modules."""
+"""Reusable Discord utilities shared by all Khawhom modules."""
 
 from .confirmations import ConfirmationView, confirm
 from .embeds import (

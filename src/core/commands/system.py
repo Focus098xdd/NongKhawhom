@@ -14,12 +14,12 @@ from ..tools.pagination import Paginator, PaginatorView
 from .help import build_help_pages
 
 
-class KhawhomGroup(app_commands.Group, name="khawhom", description="KhawHom configuration and status"):
+class KhawhomGroup(app_commands.Group, name="khawhom", description="Khawhom configuration and status"):
     """Commands for inspecting and managing the bot itself."""
 
     @app_commands.command(name="help", description="Display command documentation")
     async def help(self, interaction: Any) -> None:
-        paginator = Paginator(build_help_pages(interaction.client), title="KhawHom commands")
+        paginator = Paginator(build_help_pages(interaction.client), title="Khawhom commands")
         await PaginatorView(paginator, owner_id=interaction.user.id).send(interaction)
 
     @app_commands.command(name="status", description="Display bot status")
@@ -37,8 +37,8 @@ class KhawhomGroup(app_commands.Group, name="khawhom", description="KhawHom conf
     @app_commands.command(name="info", description="Display bot information")
     async def info(self, interaction: Any) -> None:
         embed = info_embed(
-            "KhawHom",
-            "KhawHom is a modular Discord bot.\n"
+            "Khawhom",
+            "Khawhom is a modular Discord bot.\n"
             "Use `/khawhom help` to see the available commands.",
         )
         await interaction.response.send_message(embed=embed)

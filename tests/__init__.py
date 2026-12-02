@@ -1,1 +1,1 @@
-"""Test suite for KhawHom."""
+"""Test suite for Khawhom."""

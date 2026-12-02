@@ -1,7 +1,7 @@
 """GitHub module configuration.
 
 Environment variables follow the spec (``GITHUB_*``) and also accept the
-namespaced ``KHOMHOM_GITHUB_*`` form. Credentials are kept as ``SecretStr``.
+namespaced ``KHAWHOM_GITHUB_*`` form. Credentials are kept as ``SecretStr``.
 """
 
 from __future__ import annotations
@@ -27,12 +27,12 @@ class GitHubSettings(BaseSettings):
 
     enabled: bool = Field(
         default=False,
-        validation_alias=AliasChoices("KHOMHOM_GITHUB_ENABLED", "GITHUB_ENABLED"),
+        validation_alias=AliasChoices("KHAWHOM_GITHUB_ENABLED", "GITHUB_ENABLED"),
     )
     token: SecretStr = Field(
         default=SecretStr(""),
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_TOKEN",
+            "KHAWHOM_GITHUB_TOKEN",
             "GITHUB_TOKEN",
             "GITHUB_ACCESS_TOKEN",
             "GITHUB_PERSONAL_ACCESS_TOKEN",
@@ -40,62 +40,62 @@ class GitHubSettings(BaseSettings):
     )
     app_id: int = Field(
         default=0,
-        validation_alias=AliasChoices("KHOMHOM_GITHUB_APP_ID", "GITHUB_APP_ID"),
+        validation_alias=AliasChoices("KHAWHOM_GITHUB_APP_ID", "GITHUB_APP_ID"),
     )
     private_key: SecretStr = Field(
         default=SecretStr(""),
-        validation_alias=AliasChoices("KHOMHOM_GITHUB_PRIVATE_KEY", "GITHUB_PRIVATE_KEY"),
+        validation_alias=AliasChoices("KHAWHOM_GITHUB_PRIVATE_KEY", "GITHUB_PRIVATE_KEY"),
     )
     private_key_path: str | None = Field(
         default=None,
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_PRIVATE_KEY_PATH", "GITHUB_PRIVATE_KEY_PATH"
+            "KHAWHOM_GITHUB_PRIVATE_KEY_PATH", "GITHUB_PRIVATE_KEY_PATH"
         ),
     )
     webhook_secret: SecretStr = Field(
         default=SecretStr(""),
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_WEBHOOK_SECRET", "GITHUB_WEBHOOK_SECRET"
+            "KHAWHOM_GITHUB_WEBHOOK_SECRET", "GITHUB_WEBHOOK_SECRET"
         ),
     )
     database_url: str | None = Field(
         default=None,
-        validation_alias=AliasChoices("KHOMHOM_DATABASE_URL", "DATABASE_URL"),
+        validation_alias=AliasChoices("KHAWHOM_DATABASE_URL", "DATABASE_URL"),
     )
     installation_guilds: Annotated[dict[int, int], NoDecode] = Field(
         default_factory=dict,
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_INSTALLATION_GUILDS", "GITHUB_INSTALLATION_GUILDS"
+            "KHAWHOM_GITHUB_INSTALLATION_GUILDS", "GITHUB_INSTALLATION_GUILDS"
         ),
     )
     default_channel_id: int | None = Field(
         default=None,
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_DEFAULT_CHANNEL_ID", "GITHUB_DEFAULT_CHANNEL_ID"
+            "KHAWHOM_GITHUB_DEFAULT_CHANNEL_ID", "GITHUB_DEFAULT_CHANNEL_ID"
         ),
     )
     webhook_path: str = Field(
         default="/webhooks/github",
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_WEBHOOK_PATH", "GITHUB_WEBHOOK_PATH"
+            "KHAWHOM_GITHUB_WEBHOOK_PATH", "GITHUB_WEBHOOK_PATH"
         ),
     )
     webhook_host: str = Field(
         default="0.0.0.0",
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_WEBHOOK_HOST", "GITHUB_WEBHOOK_HOST"
+            "KHAWHOM_GITHUB_WEBHOOK_HOST", "GITHUB_WEBHOOK_HOST"
         ),
     )
     webhook_port: int = Field(
         default=8000,
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_WEBHOOK_PORT", "GITHUB_WEBHOOK_PORT"
+            "KHAWHOM_GITHUB_WEBHOOK_PORT", "GITHUB_WEBHOOK_PORT"
         ),
     )
     poll_interval: int = Field(
         default=60,
         validation_alias=AliasChoices(
-            "KHOMHOM_GITHUB_POLL_INTERVAL", "GITHUB_POLL_INTERVAL"
+            "KHAWHOM_GITHUB_POLL_INTERVAL", "GITHUB_POLL_INTERVAL"
         ),
     )
     request_timeout: float = 15.0

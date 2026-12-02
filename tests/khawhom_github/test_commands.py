@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from core import KhawHomBot, Settings
+from core import KhawhomBot, Settings
 from khawhom_github.commands import GithubGroup
 from khawhom_github.commands import commits as commits_cmd
 from khawhom_github.commands import issues as issues_cmd
@@ -113,7 +113,7 @@ async def test_config_rejects_unknown_events(gh_interaction, module):
 
 
 async def test_extension_registers_group_on_bot():
-    bot = KhawHomBot(settings=Settings())
+    bot = KhawhomBot(settings=Settings())
     await bot.load_extension("khawhom_github")
     commands = {command.name: command for command in bot.tree.get_commands()}
     assert "github" in commands

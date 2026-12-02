@@ -49,7 +49,7 @@ class Paginator:
         return base_embed(
             self.title,
             page,
-            footer=f"Page {index + 1}/{self.page_count} • KhawHom",
+            footer=f"Page {index + 1}/{self.page_count} • Khawhom",
         )
 
 

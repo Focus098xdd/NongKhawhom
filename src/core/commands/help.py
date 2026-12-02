@@ -43,10 +43,10 @@ class HelpCog(commands.Cog):
     def __init__(self, bot: Any) -> None:
         self.bot = bot
 
-    @app_commands.command(name="help", description="List all KhawHom commands")
+    @app_commands.command(name="help", description="List all Khawhom commands")
     async def help(self, interaction: Any) -> None:
         """Show the command list in a paginated view."""
-        paginator = Paginator(build_help_pages(self.bot), title="KhawHom commands")
+        paginator = Paginator(build_help_pages(self.bot), title="Khawhom commands")
         view = PaginatorView(paginator, owner_id=interaction.user.id)
         await view.send(interaction)
 

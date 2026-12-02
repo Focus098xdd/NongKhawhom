@@ -1,4 +1,4 @@
-"""Centralized notification delivery for all KhawHom modules."""
+"""Centralized notification delivery for all Khawhom modules."""
 
 from __future__ import annotations
 

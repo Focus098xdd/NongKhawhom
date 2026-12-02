@@ -1,4 +1,4 @@
-"""KhawHom GitHub integration module.
+"""Khawhom GitHub integration module.
 
 This package is a Core extension: ``async def setup(bot)`` initializes the
 module and registers ``/github`` commands. It never creates a Discord client.

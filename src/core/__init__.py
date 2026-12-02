@@ -1,6 +1,6 @@
-"""KhawHom Core — shared Discord infrastructure for all KhawHom modules."""
+"""Khawhom Core — shared Discord infrastructure for all Khawhom modules."""
 
-from .bot import KhawHomBot, build_intents
+from .bot import KhawhomBot, build_intents
 from .config import ConfigurationError, Settings, get_settings, reload_settings
 from .extensions import ExtensionLoadError, ExtensionManager
 from .logger import bind_logger, configure_logging, get_logger
@@ -15,7 +15,7 @@ from .tools import NotificationService
 __version__ = "0.1.0"
 
 __all__ = [
-    "KhawHomBot",
+    "KhawhomBot",
     "build_intents",
     "Settings",
     "get_settings",

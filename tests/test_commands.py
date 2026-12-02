@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-from core import KhawHomBot, Settings
+from core import KhawhomBot, Settings
 from core.commands.help import build_help_pages, command_lines
 from core.extensions import ExtensionManager
 
@@ -26,7 +26,7 @@ def test_help_helpers_flatten_and_chunk_commands():
 
 
 async def test_loading_command_extensions_registers_groups():
-    bot = KhawHomBot(settings=Settings())
+    bot = KhawhomBot(settings=Settings())
     manager = ExtensionManager(
         bot,
         initial_extensions=("core.commands.help", "core.commands.system"),
@@ -43,7 +43,7 @@ async def test_loading_command_extensions_registers_groups():
 
 
 async def test_reload_command_requires_administrator():
-    bot = KhawHomBot(settings=Settings())
+    bot = KhawhomBot(settings=Settings())
     manager = ExtensionManager(bot, initial_extensions=("core.commands.system",))
     await manager.load_all()
 

@@ -1,4 +1,4 @@
-"""Centralized authorization for all KhawHom modules."""
+"""Centralized authorization for all Khawhom modules."""
 
 from __future__ import annotations
 
@@ -154,7 +154,7 @@ class PermissionManager:
         role_id: int,
         level: PermissionLevel | str | int,
     ) -> None:
-        """Map a Discord role to a KhawHom permission level in a guild."""
+        """Map a Discord role to a Khawhom permission level in a guild."""
         self._role_levels.setdefault(guild_id, {})[role_id] = parse_level(level)
 
     def set_module_permission(

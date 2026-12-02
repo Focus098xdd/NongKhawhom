@@ -16,7 +16,7 @@ RUN pip install . \
 
 USER appuser
 
-# GitHub webhook receiver (only listening when GITHUB_ENABLED=true).
-EXPOSE 8000
+# Dashboard, plus the optional GitHub webhook receiver.
+EXPOSE 8080 8000
 
 CMD ["khawhom"]

@@ -1,4 +1,4 @@
-"""Central logging setup for KhawHom Core.
+"""Central logging setup for Khawhom Core.
 
 Loguru is the single logging backend for every module. Call
 :func:`configure_logging` once during startup, then use :func:`get_logger`

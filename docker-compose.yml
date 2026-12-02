@@ -5,8 +5,14 @@ services:
     env_file: .env
     environment:
       # Compose overrides the empty value in .env with the in-network DB URL.
-      KHOMHOM_DATABASE_URL: ${KHOMHOM_DATABASE_URL:-postgresql+asyncpg://khawhom:khawhom@db:5432/khawhom}
-    #ports:
+      KHAWHOM_DATABASE_URL: ${KHAWHOM_DATABASE_URL:-postgresql+asyncpg://khawhom:khawhom@db:5432/khawhom}
+      # The container must listen on all interfaces for the published port.
+      KHAWHOM_DASHBOARD_ENABLED: ${KHAWHOM_DASHBOARD_ENABLED:-true}
+      KHAWHOM_DASHBOARD_HOST: 0.0.0.0
+      KHAWHOM_DASHBOARD_PORT: ${KHAWHOM_DASHBOARD_PORT:-8080}
+    ports:
+      - "${KHAWHOM_DASHBOARD_BIND:-127.0.0.1}:${KHAWHOM_DASHBOARD_PORT:-8080}:${KHAWHOM_DASHBOARD_PORT:-8080}"
+    # Webhooks are optional; publish this too when a webhook secret is set.
     #  - "${GITHUB_WEBHOOK_PORT:-8000}:${GITHUB_WEBHOOK_PORT:-8000}"
     volumes:
       - appdata:/app/data

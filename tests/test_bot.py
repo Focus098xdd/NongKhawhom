@@ -5,14 +5,14 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-from core import ConfigurationError, KhawHomBot, Settings
+from core import ConfigurationError, KhawhomBot, Settings
 from core.permissions import PermissionManager
 
 
 def test_bot_shares_core_services(log):
     settings = Settings()
     permissions = PermissionManager(log=log)
-    bot = KhawHomBot(settings=settings, log=log, permissions=permissions)
+    bot = KhawhomBot(settings=settings, log=log, permissions=permissions)
 
     assert bot.settings is settings
     assert bot.permissions is permissions
@@ -23,7 +23,7 @@ def test_bot_shares_core_services(log):
 
 def test_default_intents_are_configured():
     settings = Settings()
-    bot = KhawHomBot(settings=settings)
+    bot = KhawhomBot(settings=settings)
 
     assert bot.intents.members is True
     assert bot.intents.message_content is settings.enable_message_content
@@ -33,7 +33,7 @@ def test_run_requires_a_token():
     from pydantic import SecretStr
 
     empty = Settings(_env_file=None, discord_token=SecretStr(""))
-    bot = KhawHomBot(settings=empty)
+    bot = KhawhomBot(settings=empty)
     with pytest.raises(ConfigurationError):
         bot.run()
 
@@ -41,7 +41,7 @@ def test_run_requires_a_token():
 async def test_sync_commands_uses_guild_ids(log):
     settings = Settings()
     settings.sync_guild_ids = (10, 20)
-    bot = KhawHomBot(settings=settings, log=log)
+    bot = KhawhomBot(settings=settings, log=log)
     bot.tree.sync = AsyncMock()
 
     await bot.sync_commands()
@@ -51,7 +51,8 @@ async def test_sync_commands_uses_guild_ids(log):
 
 
 async def test_setup_hook_loads_modules_and_syncs(log):
-    bot = KhawHomBot(settings=Settings(), log=log)
+    settings = Settings(_env_file=None, dashboard_enabled=False)
+    bot = KhawhomBot(settings=settings, log=log)
     bot.modules.load_all = AsyncMock(return_value=[])
     bot.sync_commands = AsyncMock()
 
@@ -62,7 +63,7 @@ async def test_setup_hook_loads_modules_and_syncs(log):
 
 
 async def test_close_logs_shutdown(log):
-    bot = KhawHomBot(settings=Settings(), log=log)
+    bot = KhawhomBot(settings=Settings(), log=log)
     await bot.close()
     log.info.assert_any_call("bot.shutting_down")
 
@@ -70,5 +71,5 @@ async def test_close_logs_shutdown(log):
 def test_bot_is_a_discord_py_bot():
     from discord.ext import commands
 
-    assert issubclass(KhawHomBot, commands.Bot)
-    assert isinstance(KhawHomBot(settings=Settings()).intents, discord.Intents)
+    assert issubclass(KhawhomBot, commands.Bot)
+    assert isinstance(KhawhomBot(settings=Settings()).intents, discord.Intents)

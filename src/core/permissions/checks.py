@@ -21,7 +21,7 @@ def manager_from(interaction: discord.Interaction) -> Any:
     manager = getattr(client, "permissions", None)
     if manager is None or not hasattr(manager, "require"):
         raise RuntimeError(
-            "KhawHomBot.permissions is not configured; cannot authorize interaction."
+            "KhawhomBot.permissions is not configured; cannot authorize interaction."
         )
     return manager
 
@@ -58,7 +58,7 @@ def has_level(
 
 
 def is_owner() -> Callable[[Any], Any]:
-    """Restrict a command to KhawHom owners."""
+    """Restrict a command to Khawhom owners."""
     return has_level(PermissionLevel.OWNER)
 
 

@@ -47,7 +47,7 @@ def create_webhook_app(
 ) -> FastAPI:
     """Build the FastAPI application that receives GitHub deliveries."""
     logger = log if log is not None else get_logger()
-    app = FastAPI(title="KhawHom GitHub Webhooks")
+    app = FastAPI(title="Khawhom GitHub Webhooks")
     # Keep strong references so pending dispatches aren't garbage-collected.
     background: set[asyncio.Task] = set()
 

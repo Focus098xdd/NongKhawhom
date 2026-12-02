@@ -4,7 +4,7 @@ from core.config import ConfigurationError, Settings, get_settings, reload_setti
 
 
 def test_token_is_never_exposed(monkeypatch):
-    monkeypatch.setenv("KHOMHOM_DISCORD_TOKEN", "super-secret-token")
+    monkeypatch.setenv("KHAWHOM_DISCORD_TOKEN", "super-secret-token")
     settings = Settings()
 
     assert settings.token == "super-secret-token"
@@ -18,20 +18,20 @@ def test_missing_token_is_empty_by_default():
 
 
 def test_settings_are_cached_until_reloaded(monkeypatch):
-    monkeypatch.setenv("KHOMHOM_LOG_LEVEL", "DEBUG")
+    monkeypatch.setenv("KHAWHOM_LOG_LEVEL", "DEBUG")
     reload_settings()
     first = get_settings()
     assert first is get_settings()
     assert first.log_level == "DEBUG"
 
-    monkeypatch.setenv("KHOMHOM_LOG_LEVEL", "ERROR")
+    monkeypatch.setenv("KHAWHOM_LOG_LEVEL", "ERROR")
     assert get_settings().log_level == "DEBUG"
     assert reload_settings().log_level == "ERROR"
 
 
 def test_comma_separated_ids(monkeypatch):
-    monkeypatch.setenv("KHOMHOM_OWNER_IDS", "1,2, 3")
-    monkeypatch.setenv("KHOMHOM_SYNC_GUILD_IDS", "10,20")
+    monkeypatch.setenv("KHAWHOM_OWNER_IDS", "1,2, 3")
+    monkeypatch.setenv("KHAWHOM_SYNC_GUILD_IDS", "10,20")
 
     settings = Settings()
 

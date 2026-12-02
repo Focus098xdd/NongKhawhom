@@ -1,4 +1,4 @@
-"""Permission levels and Discord-to-KhawHom role resolution."""
+"""Permission levels and Discord-to-Khawhom role resolution."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def level_for_member(
     developer_ids: Iterable[int] = (),
     role_levels: Mapping[int, PermissionLevel] | None = None,
 ) -> PermissionLevel:
-    """Resolve a Discord member to a KhawHom permission level.
+    """Resolve a Discord member to a Khawhom permission level.
 
     Resolution order (first match wins): owner ID, developer ID, Discord
     administrator, then explicitly configured role levels. Discord's

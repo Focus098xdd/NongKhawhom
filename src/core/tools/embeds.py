@@ -1,4 +1,4 @@
-"""Consistent embed construction shared by all KhawHom modules."""
+"""Consistent embed construction shared by all Khawhom modules."""
 
 from __future__ import annotations
 
@@ -31,9 +31,9 @@ def base_embed(
     kind: str = "info",
     color: discord.Color | int | None = None,
     timestamp: datetime | None = None,
-    footer: str | None = "KhawHom",
+    footer: str | None = "Khawhom",
 ) -> discord.Embed:
-    """Create a standard KhawHom embed with timestamp and footer."""
+    """Create a standard Khawhom embed with timestamp and footer."""
     embed_color: Any = color if color is not None else COLORS.get(kind, COLORS["info"])
     embed = discord.Embed(
         title=title,
